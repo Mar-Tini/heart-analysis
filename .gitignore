@@ -1,0 +1,11 @@
+# Environments
+.Rhistory
+.RData
+.Rproj.user/
+heart-analysis.Rprojet
+
+
+# Data folders
+data/raw/
+data/processed/
+

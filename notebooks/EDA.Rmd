@@ -1,0 +1,127 @@
+---
+title: "EDA"
+---
+```{r}
+# Packages nécessaires
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+library(reshape2)
+```
+
+```{r}
+heart <- read_csv("../data/raw/heart.csv",show_col_types = FALSE)
+heart <- as.data.frame(heart)
+```
+
+
+```{r}
+head(heart)
+```
+
+```{r}
+dim(heart)
+```
+```{r}
+colSums(is.na(heart)) 
+```
+```{r}
+summary(heart)
+```
+
+```{r}
+var_cont <- heart %>%
+  select(age,trtbps , chol , thalachh)
+
+# Transformer en format long
+var_long <- var_cont %>%
+  pivot_longer(cols = everything(), names_to = "variable", values_to = "value")
+```
+
+
+```{r}
+# Boxplot pour toutes les variables
+p <- ggplot(var_long, aes(x = variable, y = value)) +
+  geom_boxplot(fill = "skyblue") +
+  theme_minimal() +
+  ggtitle("Boxplots des variables continues")
+
+
+# Crée le dossier dans le projet actuel si n'existe pas
+dir.create("report", showWarnings = FALSE, recursive = TRUE)
+
+# Sauvegarder le graphique
+ggsave("../report/boxplots.png", plot = p, width = 8, height = 6, dpi = 300)
+
+
+```
+
+
+```{r}
+
+age_c  <- ggplot(heart, aes(x = age, y = thalachh, color = factor(sex, levels=c(0,1),labels=c("Homme","Femme")))) +
+  geom_point() +
+  theme_minimal() +
+  ggtitle("Relation entre âge et fréquence cardiaque max") +
+  labs(color = "Sexe")
+
+
+dir.create("report", showWarnings = FALSE, recursive = TRUE)
+
+ggsave("../report/age_fréquence_cardiaque.png", plot = age_c, width = 8, height = 6, dpi = 300)
+
+
+print(age_c)
+```
+```{r}
+age_chol <- ggplot(heart, aes(x = age, y = chol, color = factor(sex, levels=c(0,1),labels=c("Homme","Femme")))) +
+  geom_point() +
+  theme_minimal() +
+  ggtitle("Relation entre âge et Cholestérol sérique") +
+  labs(color = "Sexe")
+
+
+dir.create("report", showWarnings = FALSE, recursive = TRUE)
+
+ggsave("../report/age_Cholestérol.png", plot = age_chol, width = 8, height = 6, dpi = 300)
+
+print(age_chol)
+```
+```{r}
+age_dt <- ggplot(heart, aes(x = age, y = trtbps, color = factor(sex, levels=c(0,1),labels=c("Homme","Femme")))) +
+  geom_point() +
+  theme_minimal() +
+  ggtitle("Relation entre âge et Type de douleur thoracique") +
+  labs(color = "Sexe")
+
+dir.create("report", showWarnings = FALSE, recursive = TRUE)
+
+
+ggsave("../report/age_douleur_thoracique.png", plot = age_dt, width = 8, height = 6, dpi = 300)
+
+print(age_dt)
+
+```
+```{r}
+num_heart <- heart %>% select(where(is.numeric))
+cor_mat <- cor(num_heart)
+
+cor_mat_melt <- melt(cor_mat)
+
+correlation <- ggplot(cor_mat_melt, aes(Var1, Var2, fill = value)) +
+  geom_tile() +
+  geom_text(aes(label = round(value, 2)), color = "black", size = 3) +  # <-- annotations
+  scale_fill_gradient2(low="blue", mid="white", high="red", midpoint=0) +
+  theme_minimal() +
+  labs(title="Heatmap des corrélations", x="", y="") +
+  theme(axis.text.x = element_text(angle=45, hjust=1))
+
+
+dir.create("report", showWarnings = FALSE, recursive = TRUE)
+
+ggsave("../report/correlation_heatmap.png", plot = correlation, width = 8, height = 6, dpi = 300)
+
+print(correlation)
+```
+
